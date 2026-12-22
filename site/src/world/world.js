@@ -42,7 +42,7 @@ const brick = () => { const t = canvasTexture(512, 512, (c) => {
 
 export class World {
   constructor(canvas, { calm = false, small = false } = {}) {
-    this.canvas = canvas; this.calm = calm; this.small = small; this.time = 0; this.e = 0; this.eTarget = 0; this.view = 0; this.viewNow = 0; this.dawn = 0; this.pointer = { x: 0, y: 0 }; this.lag = { x: 0, y: 0 }; this.running = false;
+    this.canvas = canvas; this.calm = calm; this.small = small; this.time = 0; this.e = 0; this.eTarget = 0; this.view = 0; this.viewNow = 0; this.dawn = 0; this.dive = this.diveTo = 0; this.pointer = { x: 0, y: 0 }; this.lag = { x: 0, y: 0 }; this.running = false;
     const r = (this.renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' }));
     r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFShadowMap; r.toneMapping = THREE.AgXToneMapping; r.toneMappingExposure = 1.5;
     this.scene = new THREE.Scene(); this.camera = new THREE.PerspectiveCamera(24, 1, 1, 900);
@@ -222,7 +222,9 @@ export class World {
   frame() {
     const s = this.shots(), v = clamp(this.viewNow, 0, s.length - 1.0001), i = Math.floor(v), t = step(0, 1, v - i), a = s[i], b = s[i + 1], k = (n) => mix(a[n], b[n], t), cam = this.camera;
     const pos = a.pos.clone().lerp(b.pos, t), at = a.at.clone().lerp(b.at, t), side = V3().subVectors(at, pos).cross(cam.up).normalize(), reach = pos.distanceTo(at) * 0.035; if (i === 1 || i === 2) pos.y += Math.sin(t * Math.PI) * (i === 1 ? 5 : 3);
-    pos.addScaledVector(side, this.lag.x * reach); pos.y += -this.lag.y * reach * 0.6; cam.position.copy(pos); cam.lookAt(at); cam.fov = k('fov'); cam.setViewOffset(this.w, this.h, -k('dx') * this.w, -k('dy') * this.h, this.w, this.h); cam.updateMatrixWorld(); this.dome.position.copy(pos); this.lens.uniforms.uTilt.value = k('tilt'); this.lens.uniforms.uFocus.value = 1 - k('focus');
+    pos.addScaledVector(side, this.lag.x * reach); pos.y += -this.lag.y * reach * 0.6;
+    const in_ = step(0, 1, this.dive), out = 1 - in_; if (in_) { const w = this.windowAt(this.enter()); w.x -= 0.4; at.lerp(w, Math.min(1, in_ * 1.6)); pos.lerp(V3(w.x + 0.12, w.y + 0.02, w.z + 1.75), in_); }
+    cam.position.copy(pos); cam.lookAt(at); cam.fov = mix(k('fov'), 34, in_); cam.setViewOffset(this.w, this.h, -k('dx') * this.w * out, -k('dy') * this.h * out, this.w, this.h); cam.updateMatrixWorld(); this.dome.position.copy(pos); this.lens.uniforms.uTilt.value = k('tilt') * out; this.lens.uniforms.uFocus.value = 1 - k('focus');
     this.skyline = 1 - Math.min(1, Math.abs(v - 2) * 1.6);
   }
   mood() {
@@ -232,7 +234,8 @@ export class World {
     for (const a of this.apps ?? []) { const lit = clamp((this.skyline ?? 0) * 1.5, 0.22, 1) * mix(1, 0.4, d); if (Math.abs(lit - a.lit) < 0.004) continue; a.lit = lit; for (const k of a.full) a.who.array[k * 4 + 1] = clamp(lit * 1.6 - rand(k * 3) * 0.6 * (1 - lit), 0.12, 1); a.who.needsUpdate = true; }
   }
   tick(dt) {
-    this.time += dt; const k = this.calm ? 1 : 1 - Math.exp(-dt * 4.2);
+    this.time += dt; const k = this.calm ? 1 : 1 - Math.exp(-dt * 3.1);
+    this.dive = this.calm ? this.diveTo : this.dive + Math.sign(this.diveTo - this.dive) * Math.min(Math.abs(this.diveTo - this.dive), dt / 0.85);
     this.viewNow = mix(this.viewNow, this.view, k); if (Math.abs(this.viewNow - this.view) < 0.0005) this.viewNow = this.view;
     if (!this.calm) { this.lag.x = mix(this.lag.x, this.pointer.x, 1 - Math.exp(-dt * 2.6)); this.lag.y = mix(this.lag.y, this.pointer.y, 1 - Math.exp(-dt * 2.6)); }
     const go = this.eTarget - this.e; this.e = this.calm ? this.eTarget : this.e + Math.sign(go) * Math.min(Math.abs(go), dt / (go > 0 ? 8.5 : 2.2));
@@ -247,6 +250,10 @@ export class World {
   stop() { this.running = false; cancelAnimationFrame(this.raf); }
   /** Where a point in the city lands on screen. */
   screen(v) { const q = v.clone().project(this.camera); return { x: (q.x * 0.5 + 0.5) * this.w, y: (-q.y * 0.5 + 0.5) * this.h, seen: q.z < 1 }; }
+  /** The window the camera goes through: a lit one on the street side, low enough to survive the eviction. */
+  enter() { const { l, cols } = this.p, ok = (k) => { const u = this.units[k]; return u && (this.e > 0.42 ? u.next : u.who) >= 0; }; for (const f of [1, 2, 0]) for (const c of [2, 1, 3, 0]) if (c < l && ok(f * cols + c)) return f * cols + c; return 0; }
+  /** That window's edges on screen, in pixels. */
+  enterRect() { this.panes.getMatrixAt(this.enter(), M); const m = M.clone(), q = [[-0.4, -0.53], [0.4, 0.57]].map(([x, y]) => this.screen(V3(x, y, -0.17).applyMatrix4(m))); return { left: q[0].x, right: q[1].x, top: q[1].y, bottom: q[0].y }; }
   /** Just above the roof sign. */
   crown() { return V3(-this.p.l * CW * 0.5, this.top + 2.6, 0); }
   windowAt(k) { this.panes.getMatrixAt(k, M); return V3(0.4, 0.02, 0.05).applyMatrix4(M.clone()); }

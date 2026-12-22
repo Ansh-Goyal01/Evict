@@ -1,0 +1,25 @@
+name: Evict stranger count
+description: Show how many people can publish code into this project.
+inputs:
+  folder:
+    description: The folder that holds package-lock.json
+    default: .
+  max-strangers:
+    description: Fail when more people than this can publish into the project. Leave empty to only report.
+    default: ''
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@v4
+      with: { node-version: 22 }
+    - shell: bash
+      env:
+        FOLDER: ${{ inputs.folder }}
+        MAX: ${{ inputs.max-strangers }}
+        HOME_DIR: ${{ github.action_path }}
+      run: |
+        [ -d "$HOME_DIR/node_modules/typescript" ] || npm ci --prefix "$HOME_DIR" --omit=dev --ignore-scripts --silent
+        node "$HOME_DIR/src/cli.ts" scan "$FOLDER" | tee "$RUNNER_TEMP/evict.txt"
+        { echo '### Evict'; echo '```'; cat "$RUNNER_TEMP/evict.txt"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+        n=$(sed -nE 's/^([0-9]+) people can publish.*/\1/p' "$RUNNER_TEMP/evict.txt")
+        if [ -n "$MAX" ] && [ "$n" -gt "$MAX" ]; then echo "::error::$n people can publish into this project. The limit is $MAX."; exit 1; fi

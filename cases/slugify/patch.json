@@ -1,0 +1,1 @@
+{ "file": "src/files.js", "edits": [["import slugify from 'slugify';", "import slugify from './evicted/slugify.js';"]] }

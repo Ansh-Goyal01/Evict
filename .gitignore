@@ -1,0 +1,5 @@
+node_modules/
+dist/
+.evict-cache/
+.env
+.evict/

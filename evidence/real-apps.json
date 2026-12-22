@@ -1,0 +1,59 @@
+{
+  "scanned": "2026-12-22",
+  "apps": [
+    {
+      "name": "Homebridge",
+      "repo": "homebridge/homebridge",
+      "direct": 9,
+      "packages": 51,
+      "strangers": 84,
+      "installScripts": 0,
+      "most": 7
+    },
+    {
+      "name": "MagicMirror",
+      "repo": "MagicMirrorOrg/MagicMirror",
+      "direct": 24,
+      "packages": 227,
+      "strangers": 145,
+      "installScripts": 0,
+      "most": 35
+    },
+    {
+      "name": "audiobookshelf",
+      "repo": "advplyr/audiobookshelf",
+      "direct": 20,
+      "packages": 273,
+      "strangers": 175,
+      "installScripts": 1,
+      "most": 42
+    },
+    {
+      "name": "Uptime Kuma",
+      "repo": "louislam/uptime-kuma",
+      "direct": 88,
+      "packages": 612,
+      "strangers": 365,
+      "installScripts": 7,
+      "most": 38
+    },
+    {
+      "name": "Wekan",
+      "repo": "wekan/wekan",
+      "direct": 72,
+      "packages": 677,
+      "strangers": 409,
+      "installScripts": 0,
+      "most": 66
+    },
+    {
+      "name": "Jitsi Meet",
+      "repo": "jitsi/jitsi-meet",
+      "direct": 116,
+      "packages": 1348,
+      "strangers": 712,
+      "installScripts": 2,
+      "most": 114
+    }
+  ]
+}

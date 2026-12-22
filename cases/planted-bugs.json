@@ -1,0 +1,12 @@
+[
+  { "package": "ms", "bug": "A year is 365 days, not 365.25", "find": "365.25 * D", "replace": "365 * D" },
+  { "package": "ms", "bug": "Plural chosen after rounding", "find": "${size >= unit * 1.5 ? 's' : ''}", "replace": "${Math.abs(Math.round(value / unit)) === 1 ? '' : 's'}" },
+  { "package": "ms", "bug": "100-character limit is off by one", "find": "text.length > 100", "replace": "text.length >= 100" },
+  { "package": "ms", "bug": "Capital letters in units stop working", "find": "|years?|yrs?|y)?$/i", "replace": "|years?|yrs?|y)?$/" },
+  { "package": "semver", "bug": "Version 2.1.x is rejected", "find": "minor >= 1", "replace": "minor > 1" },
+  { "package": "semver", "bug": "Spaces around a version are not trimmed", "find": "version.trim()", "replace": "version" },
+  { "package": "semver", "bug": "Largest allowed number is off by one", "find": "patch) > Number", "replace": "patch) >= Number" },
+  { "package": "micromatch", "bug": "Duplicate paths are kept", "find": "[...new Set(paths.filter((path) => SENT.test(path) && !DRAFT.test(path)))]", "replace": "paths.filter((path) => SENT.test(path) && !DRAFT.test(path))" },
+  { "package": "micromatch", "bug": "Files in hidden folders are included", "find": "(?:(?!\\.)[^/", "replace": "(?:[^/" },
+  { "package": "micromatch", "bug": "One rare line-break character slips through", "find": "(?!\\.)[^/\\n\\r\\u2028\\u2029]*\\.json", "replace": "(?!\\.)[^/\\n\\r]*\\.json" }
+]

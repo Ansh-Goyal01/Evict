@@ -1,0 +1,1 @@
+{ "why": "It measures how wide every character looks on screen. Matching it would mean rebuilding Unicode width tables." }

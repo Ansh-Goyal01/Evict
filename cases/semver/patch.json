@@ -1,0 +1,1 @@
+{ "file": "src/schema.js", "edits": [["import semver from 'semver';\n\n/** Invoice files we know how to read. */\nexport const canRead = (version) => semver.satisfies(version, '>=2.1.0 <4.0.0');", "/** Invoice files we know how to read. */\nexport { default as canRead } from './evicted/semver.js';"]] }

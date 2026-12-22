@@ -2,7 +2,7 @@
 
 **Fewer strangers in your code.** Evict finds the npm packages you barely use, has AI agents write small replacements, then tries to prove those replacements wrong before you merge.
 
-![A sample app before and after: 29 people could publish into it, now 13 can](gallery/evict.gif)
+![An apartment building with 29 lit windows. Sixteen people leave, the building shrinks, and 13 remain](gallery/evict.gif)
 
 ## The problem
 
@@ -93,7 +93,7 @@ Replacements run in a separate Node process that cannot write files or start pro
 | `cases` | Contracts, every draft in order, accepted replacements, planted bugs |
 | `site`, `docs` | The demo site and its built copy |
 
-Evict itself has one runtime dependency, TypeScript.
+Evict itself has one runtime dependency, TypeScript. The demo site also uses three.js for its city, bundled at build time.
 
 ```sh
 npm install --prefix examples/invoicer   # once, before the tests and the replay

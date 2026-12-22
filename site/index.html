@@ -5,114 +5,125 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Evict: fewer strangers in your code</title>
 <meta name="description" content="Evict's AI agents replace the npm packages you barely use, then plain code tries to prove them wrong before you merge.">
-<meta name="theme-color" content="#c8d0fa">
+<meta name="theme-color" content="#1b2160">
+<meta property="og:title" content="Evict: fewer strangers in your code">
+<meta property="og:description" content="Every npm package is code from someone you have never met. Evict replaces the ones you barely use, then tries to prove itself wrong.">
+<meta property="og:image" content="https://ansh-goyal01.github.io/Evict/poster.jpg">
 <link rel="icon" href="favicon.svg">
-<link rel="preload" href="fonts/anybody.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/mona-sans.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<a class="skip" href="#cases">Skip to the case files</a>
-<header class="top">
-  <a class="mark" href="#top">Evict</a>
-  <nav aria-label="Main"><a href="#cases">Case files</a><a href="#judge">Try the Judge</a><a href="https://github.com/Ansh-Goyal01/Evict">GitHub</a></nav>
+<a class="skip" href="#cases">Skip to the results</a>
+<header class="top" id="nav">
+  <a class="mark" href="#top" aria-label="Evict, back to the top"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M1 1h8v8H1zM11 1h8v8h-8zM1 11h8v8H1z"/><path class="on" d="M11 11h8v8h-8z"/></svg>Evict</a>
+  <nav aria-label="Main"><a href="#cases">Case files</a><a href="#judge">Try the Judge</a><a href="#limits">Limits</a><a class="gh" href="https://github.com/Ansh-Goyal01/Evict">GitHub</a></nav>
 </header>
 
 <main id="top">
-<section class="hero" aria-labelledby="count">
-  <canvas id="block" role="img" aria-label="An apartment building with one lit window for each person who can publish code into the app"></canvas>
-  <div class="hero-text">
-    <h1 id="count"><span class="n">29</span> strangers <br>can change <br><span class="who">this app</span></h1>
-    <div class="lede" id="lede" aria-live="polite"></div>
-    <div class="acts"><button class="go" id="evict" type="button"></button><button class="plain" id="again" type="button" hidden>Start again</button></div>
+<div class="story" id="story">
+  <div class="stage" id="stage">
+    <canvas id="city-view" role="img" aria-label="A brick building at dusk. Each lit window is one person who can publish code into the app."></canvas>
+    <div class="scrim" aria-hidden="true"></div>
+    <div id="pins" aria-hidden="true"></div>
+    <div id="tip" role="status" hidden></div>
+  </div>
+
+  <section class="ch ch-hero" aria-labelledby="count"><div class="in">
+    <h1 id="count"><span class="n">29</span><span class="many"> strangers</span> can change <span class="who">this app</span></h1>
+    <p class="lede" id="lede" aria-live="polite"></p>
     <form id="scan" class="scan">
-      <label for="pkg">Count the strangers behind any npm package</label>
-      <div class="field"><input id="pkg" name="pkg" placeholder="express" autocomplete="off" autocapitalize="none" spellcheck="false"><button type="submit">Count</button></div>
-      <p class="or"><label class="file">Or open your package-lock.json<input id="lock" type="file" accept=".json,application/json"></label> It is read here and not uploaded. Only package names go to npm.</p>
+      <label for="pkg" class="sr">Count the strangers behind any npm package</label>
+      <div class="field"><input id="pkg" name="pkg" placeholder="Try any npm package, like express" autocomplete="off" autocapitalize="none" spellcheck="false"><button type="submit">Count them</button></div>
+      <p class="or"><label class="open">Open your package-lock.json<input id="lock" type="file" accept=".json,application/json"></label><span id="or-note">It stays in this tab. Only package names go to npm.</span><button class="link" id="again" type="button" hidden>Back to the sample app</button></p>
     </form>
-  </div>
-  <div id="tip" role="status" hidden></div>
-</section>
+  </div></section>
 
-<section class="night" aria-labelledby="night-h">
-  <div class="wrap split">
-    <h2 id="night-h">Every lit window is someone who can publish into the app</h2>
-    <p>These are open-source apps, drawn to one scale. Nobody did anything wrong. This is what an ordinary install looks like, and one stolen npm login among them is enough to ship bad code.</p>
-  </div>
-  <div class="skyline" id="skyline" tabindex="0" role="group" aria-label="Six open-source apps and the number of people who can publish into each"></div>
-  <p class="wrap small" id="scanned"></p>
-</section>
+  <section class="ch ch-who" aria-labelledby="who-h"><div class="in">
+    <h2 id="who-h">Every lit window is a person who can publish into it</h2>
+    <p id="who-p"></p>
+  </div></section>
 
+  <section class="ch ch-city" aria-labelledby="city-h"><div class="in">
+    <h2 id="city-h">Your app has neighbours</h2>
+    <p>Six open-source apps, built to the same scale. Nobody here did anything wrong. This is what an ordinary install looks like.</p>
+    <ul class="sr" id="city-list"></ul>
+    <p class="fine" id="scanned"></p>
+  </div></section>
+
+  <section class="ch ch-out" id="evict" aria-labelledby="out-h"><div class="in">
+    <h2 id="out-h"><span id="out-n">29</span><small id="out-s">strangers</small></h2>
+    <div id="out-text" aria-live="polite"></div>
+    <button class="go" id="go" type="button"></button>
+  </div></section>
+</div>
+
+<div class="page">
 <section class="cases" id="cases" aria-labelledby="cases-h">
   <div class="wrap">
-    <div class="split">
-      <h2 id="cases-h">Every first draft passed the tests. Every first draft was wrong.</h2>
-      <p>Breaker writes inputs meant to cause trouble. Builder writes a small replacement. The Judge, which is plain code with no AI in it, runs both versions and rejects the draft at the first difference.</p>
+    <header class="head"><h2 id="cases-h">Every first draft passed the tests. Every first draft was wrong.</h2>
+    <p>One AI agent writes a small replacement. Another writes inputs meant to break it. Then the Judge, which is plain code with no AI in it, runs both versions and rejects the draft at the first difference.</p></header>
+    <div class="docket">
+      <div class="bells" role="tablist" aria-orientation="vertical" aria-label="Packages" id="case-tabs"></div>
+      <div id="case" role="tabpanel" tabindex="0"></div>
     </div>
-    <div class="file-tabs" role="tablist" aria-label="Packages" id="case-tabs"></div>
-    <div id="case" role="tabpanel" tabindex="0"></div>
   </div>
 </section>
 
 <section class="judge" id="judge" aria-labelledby="judge-h">
   <div class="wrap">
-    <div class="split">
-      <h2 id="judge-h">Break the replacement yourself</h2>
-      <p>Plant a bug or edit the code, then ask the Judge. It runs in this tab, against the real package, on the same 100,000 random inputs we used.</p>
-    </div>
+    <header class="head tight"><h2 id="judge-h">Now try to fool it</h2>
+    <p>Plant a bug, or edit the code yourself. The Judge runs in this tab against the real package, on the same 100,000 random inputs we used. Each input lights one window.</p></header>
     <div class="bench">
       <div class="edit">
-        <div class="row" id="live-tabs" role="group" aria-label="Replacement to test"></div>
-        <div class="editor"><pre id="paint" aria-hidden="true"></pre><textarea id="code" spellcheck="false" autocapitalize="none" autocomplete="off" aria-label="Replacement code"></textarea></div>
-        <div class="bugs"><p id="bugs-label">Plant a bug</p><div id="bugs" role="group" aria-labelledby="bugs-label"></div></div>
+        <div class="bar"><div class="seg" id="live-tabs" role="group" aria-label="Replacement to test"></div><button class="link" id="reset" type="button" hidden>Undo changes</button></div>
+        <div class="editor"><pre id="gutter" aria-hidden="true"></pre><pre id="paint" aria-hidden="true"></pre><textarea id="code" spellcheck="false" autocapitalize="none" autocomplete="off" aria-label="Replacement code"></textarea></div>
       </div>
-      <div class="court">
+      <div class="side">
+        <div class="bugs"><h3 id="bugs-label">Plant a bug</h3><div id="bugs" role="group" aria-labelledby="bugs-label"></div></div>
         <button class="go" id="run" type="button">Judge this code</button>
-        <canvas id="field" width="400" height="251" role="img" aria-label="One pixel for each input checked"></canvas>
-        <p class="legend"><span><i class="k2"></i>Both gave the same answer</span><span><i class="k1"></i>Both refused or found nothing</span><span><i class="k3"></i>They disagreed</span></p>
         <div id="verdict" aria-live="polite"></div>
       </div>
     </div>
   </div>
+  <div class="field-of" id="field-of"><canvas id="field" role="img" aria-label="One small window for each input checked"></canvas><i id="spot" hidden></i></div>
+  <p class="wrap legend"><span><i class="k2"></i>Same answer</span><span><i class="k1"></i>Both refused or found nothing</span><span><i class="k3"></i>They disagreed</span></p>
 </section>
 
 <section class="results" aria-labelledby="results-h">
   <div class="wrap">
-    <div class="split">
-      <h2 id="results-h">We planted ten bugs to test the Judge</h2>
-      <p id="results-p"></p>
-    </div>
-    <table id="bug-table"><thead><tr><th scope="col">Planted bug</th><th scope="col">App's own tests</th><th scope="col">Evict's Judge</th></tr></thead><tbody></tbody></table>
-    <p class="small" id="missed"></p>
+    <header class="head tight"><h2 id="results-h">Ten planted bugs. The tests saw one.</h2><p id="results-p"></p></header>
+    <table id="bug-table"><thead><tr><th scope="col">Planted bug</th><th scope="col"><b id="t-n"></b>App’s own tests</th><th scope="col"><b id="j-n"></b>Evict’s Judge</th></tr></thead><tbody></tbody></table>
+    <p class="fine" id="missed"></p>
   </div>
 </section>
 
-<section class="limits" aria-labelledby="limits-h">
-  <div class="wrap split">
+<section class="limits" id="limits" aria-labelledby="limits-h">
+  <div class="wrap">
     <h2 id="limits-h">Some tenants stay</h2>
-    <div class="prose">
-      <p><b>Security code is never rewritten.</b> Passwords, encryption, logins, sessions and HTML cleaning keep their packages. In the sample app, bcryptjs was refused before any agent saw it.</p>
-      <p><b>Some packages are too much to copy.</b> slugify and wrap-ansi carry large character tables, so Evict kept both and said why.</p>
-      <p><b>This is evidence, not proof.</b> With no mismatch in 100,000 random inputs, the chance of one on similar inputs is probably below 0.003%. Inputs nobody thought of can still differ. A person reviews every change.</p>
-      <p><b>The code becomes yours.</b> You stop getting updates from the package, including fixes. Evict is for small, settled uses.</p>
-      <p><b>How these results were made.</b> The invoice app is a sample we wrote. For these runs, Claude played both Builder and Breaker in a coding session. Every verdict came from the Judge.</p>
-    </div>
+    <dl>
+      <div><dt>Security code is never rewritten</dt><dd>Passwords, encryption, logins, sessions and HTML cleaning keep their packages. In the sample app, bcryptjs was refused before any agent saw it.</dd></div>
+      <div><dt>Some packages are too much to copy</dt><dd>slugify and wrap-ansi carry large character tables, so Evict kept both and said why.</dd></div>
+      <div><dt>This is evidence, not proof</dt><dd>With no mismatch in 100,000 random inputs, the chance of one on similar inputs is probably below 0.003%. Inputs nobody thought of can still differ. A person reviews every change.</dd></div>
+      <div><dt>The code becomes yours</dt><dd>You stop getting updates from the package, including fixes. Evict is for small, settled uses.</dd></div>
+      <div><dt>How these results were made</dt><dd>The invoice app is a sample we wrote. For these runs, Claude played both agents in a coding session. Every verdict came from the Judge.</dd></div>
+    </dl>
   </div>
 </section>
 
 <section class="run" id="run-it" aria-labelledby="run-h">
-  <div class="wrap split">
-    <h2 id="run-h">Count your own strangers</h2>
-    <div>
-      <p>You need Node 22.18 or later. Counting needs no key and changes nothing.</p>
-      <pre class="cmd"><code>git clone https://github.com/Ansh-Goyal01/Evict
+  <div class="wrap">
+    <h2 id="run-h">Who lives in your app?</h2>
+    <p>You need Node 22.18 or later. Counting needs no key and changes nothing.</p>
+    <div class="cmd"><pre><code id="cmd">git clone https://github.com/Ansh-Goyal01/Evict
 cd Evict &amp;&amp; npm install
-npm run evict -- scan ../your-app</code></pre>
-      <p>To replay every result on this page, run <code>npm run gate</code>. To let the agents work on a package, add a model key and follow the <a href="https://github.com/Ansh-Goyal01/Evict#readme">README</a>.</p>
-    </div>
+npm run evict -- scan ../your-app</code></pre><button type="button" id="copy">Copy</button></div>
+    <p class="fine">Run <code>npm run gate</code> to replay every result on this page. The <a href="https://github.com/Ansh-Goyal01/Evict#readme">README</a> shows how to let the agents work on a package.</p>
   </div>
 </section>
+</div>
 </main>
-<footer><div class="wrap"><p class="mark">Evict</p><p>This page loads no third-party scripts, fonts or trackers. The three original packages are here only so the Judge can compare against them.</p></div></footer>
+<footer><div class="wrap"><p class="giant" id="giant" aria-hidden="true">Evict</p><p>Nothing on this page comes from another server until you count a package. The three original packages are included only so the Judge can compare against them.</p></div></footer>
 <script src="main.js"></script>
 </body>
 </html>

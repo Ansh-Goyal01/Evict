@@ -29,10 +29,10 @@ const plugin = { name: 'evict', setup(b) {
     : a.path === 'util' ? shim('exports.inspect = (v) => JSON.stringify(v);') : a.path === 'path' ? shim("exports.sep = '/'; exports.basename = (p) => p.split('/').filter(Boolean).pop() ?? '';") : shim("exports.platform = () => 'linux';"));
 } };
 rmSync('docs', { recursive: true, force: true }); mkdirSync('docs/fonts', { recursive: true });
-const common = { bundle: true, minify: true, format: 'iife', target: 'es2022', outdir: 'docs', plugins: [plugin], define: { 'process.platform': '"linux"', 'process.env.NODE_DEBUG': 'undefined', 'process.version': '"v22.0.0"' }, logLevel: 'warning' };
-await build({ ...common, entryPoints: { main: 'site/src/main.js', judge: 'site/src/judge.worker.js' } });
-await build({ ...common, entryPoints: { style: 'site/src/style.css' }, external: ['*.woff2'] });
+const common = { bundle: true, minify: true, format: 'iife', target: 'es2022', legalComments: 'none', outdir: 'docs', plugins: [plugin], define: { 'process.platform': '"linux"', 'process.env.NODE_DEBUG': 'undefined', 'process.version': '"v22.0.0"' }, logLevel: 'warning' };
+await build({ ...common, entryPoints: { main: 'site/src/page.js', judge: 'site/src/judge.worker.js' } });
+await build({ ...common, entryPoints: { style: 'site/src/style.css' }, external: ['*.woff2', '*.jpg'] });
 cpSync('site/fonts', 'docs/fonts', { recursive: true });
-for (const f of ['index.html', 'favicon.svg']) cpSync(`site/${f}`, `docs/${f}`);
+for (const f of ['index.html', 'favicon.svg', 'poster.jpg']) cpSync(`site/${f}`, `docs/${f}`);
 writeFileSync('docs/.nojekyll', '');
 console.log('Built docs/');
